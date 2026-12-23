@@ -29,6 +29,15 @@
  
    # Whether artifacts produced by the Rust compiler can participate in ThinLTO.
    #
+@@ -472,7 +472,7 @@ if (rust_dylibs_in_component_build) {
+ # This is why `build_with_chromium` is a condition for using Crubit.
+ _enable_crubit = enable_rust && build_with_chromium
+ enable_cpp_api_from_rust = _enable_crubit
+-enable_rust_api_from_cpp = _enable_crubit
++enable_rust_api_from_cpp = false
+ 
+ rustc_wrapper_inputs = [
+   "//build/action_helpers.py",
 --- a/build/rust/allocator/lib.rs
 +++ b/build/rust/allocator/lib.rs
 @@ -88,6 +88,7 @@ mod rust_allocator {
@@ -55,6 +64,106 @@
 -        unsafe { ffi::alloc_error_handler_impl() }
 -    }
  }
+--- a/services/network/public/cpp/BUILD.gn
++++ b/services/network/public/cpp/BUILD.gn
+@@ -72,25 +72,6 @@ source_set("orb_sniffers_headers_impl")
+   public_deps = [ ":orb_sniffers_headers" ]
+ }
+ 
+-rust_api_from_cpp("orb_sniffers_rs_api") {
+-  visibility = [ ":*" ]
+-  bindings_target = ":orb_sniffers_headers_impl"
+-  public_headers = [ "orb/orb_sniffers.h" ]
+-  root_namespaces = [ "network::orb" ]
+-}
+-
+-rust_static_library("orb_sniffers_rust") {
+-  crate_root = "orb/orb_sniffers.rs"
+-  sources = [ crate_root ]
+-  visibility = [ ":*" ]
+-  deps = [ ":orb_sniffers_rs_api" ]
+-  cpp_api_from_rust = {
+-    target_name = "orb_sniffers_rust_bindings"
+-    cpp_namespace = "network::orb::rust"
+-    h_out = "${target_gen_dir}/orb/orb_sniffers_rust.h"
+-    bindings_deps = [ ":orb_sniffers_rs_api" ]
+-  }
+-}
+ 
+ source_set("orb_sniffers") {
+   visibility = [ ":cpp" ]
+@@ -99,7 +80,6 @@ source_set("orb_sniffers") {
+   deps = [
+     ":flags_and_switches",
+     ":orb_sniffers_headers_impl",
+-    ":orb_sniffers_rust_bindings",
+     "//base",
+   ]
+ }
+--- a/services/network/public/cpp/orb/orb_sniffers.cc
++++ b/services/network/public/cpp/orb/orb_sniffers.cc
+@@ -15,7 +15,6 @@
+ #include "base/strings/string_util.h"
+ #include "base/strings/whitespace_constants.h"
+ #include "services/network/public/cpp/features.h"
+-#include "services/network/public/cpp/orb/orb_sniffers_rust.h"
+ 
+ namespace network::orb {
+ 
+@@ -302,45 +301,37 @@ SniffingResult SniffForFetchOnlyResource
+ }
+ 
+ SniffingResult SniffForHTMLRust(std::string_view data) {
+-  return rust::sniff_for_html(data);
++  return SniffingResult::kMaybe;
+ }
+ 
+ SniffingResult SniffForXMLRust(std::string_view data) {
+-  return rust::sniff_for_xml(data);
++  return SniffingResult::kMaybe;
+ }
+ 
+ SniffingResult SniffForJSONRust(std::string_view data) {
+-  return rust::sniff_for_json(data);
++  return SniffingResult::kMaybe;
+ }
+ 
+ SniffingResult SniffForFetchOnlyResourceRust(std::string_view data) {
+-  return rust::sniff_for_fetch_only_resource(data);
++  return SniffingResult::kMaybe;
+ }
+ 
+ }  // namespace internal
+ 
+ SniffingResult SniffForHTML(std::string_view data) {
+-  return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
+-             ? internal::SniffForHTMLRust(data)
+-             : internal::SniffForHTMLCpp(data);
++  return internal::SniffForHTMLCpp(data);
+ }
+ 
+ SniffingResult SniffForXML(std::string_view data) {
+-  return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
+-             ? internal::SniffForXMLRust(data)
+-             : internal::SniffForXMLCpp(data);
++  return internal::SniffForXMLCpp(data);
+ }
+ 
+ SniffingResult SniffForJSON(std::string_view data) {
+-  return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
+-             ? internal::SniffForJSONRust(data)
+-             : internal::SniffForJSONCpp(data);
++  return internal::SniffForJSONCpp(data);
+ }
+ 
+ SniffingResult SniffForFetchOnlyResource(std::string_view data) {
+-  return base::FeatureList::IsEnabled(features::kOrbSniffersInRust)
+-             ? internal::SniffForFetchOnlyResourceRust(data)
+-             : internal::SniffForFetchOnlyResourceCpp(data);
++  return internal::SniffForFetchOnlyResourceCpp(data);
+ }
+ 
+ }  // namespace network::orb
 --- a/third_party/rust/windows_aarch64_msvc/v0_52/BUILD.gn
 +++ b/third_party/rust/windows_aarch64_msvc/v0_52/BUILD.gn
 @@ -13,8 +13,8 @@ cargo_crate("lib") {
