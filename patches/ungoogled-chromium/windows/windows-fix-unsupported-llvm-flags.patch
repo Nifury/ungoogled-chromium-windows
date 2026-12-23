@@ -1,48 +1,21 @@
 --- a/build/config/compiler/BUILD.gn
 +++ b/build/config/compiler/BUILD.gn
-@@ -497,7 +497,7 @@ config("compiler") {
-       defines += [
-         # _FILE_OFFSET_BITS=64 should not be set on Android in order to maintain
-         # the behavior of the Android NDK from earlier versions.
--        # See https://android-developers.googleblog.com/2017/09/introducing-android-native-development.html
-+        # See https://android-developers.9oo91eblog.qjz9zk/2017/09/introducing-android-native-development.html
-         "_FILE_OFFSET_BITS=64",
-         "_LARGEFILE_SOURCE",
-         "_LARGEFILE64_SOURCE",
-@@ -704,7 +704,7 @@ config("compiler") {
-     if (!is_clang) {
-       # Required for the __cplusplus macro definition to match the C++ version
-       # on MSVC. clang-cl defines it by default and doesn't need this flag.
--      # See: https://learn.microsoft.com/en-us/cpp/build/reference/zc-cplusplus
-+      # See: https://learn.m1cr050ft.qjz9zk/en-us/cpp/build/reference/zc-cplusplus
-       cflags_cc += [ "/Zc:__cplusplus" ]
+@@ -677,14 +677,6 @@ config("compiler") {
+       cflags += [ "-Wa,--crel,--allow-experimental-crel" ]
      }
-   } else {
-@@ -764,8 +764,8 @@ config("compiler") {
-   #   - Increases Speedometer 3.0 score by 1.2% [1].
-   # ... over Thin LTO.
-   #
--  # [0]: https://pinpoint-dot-chromeperf.appspot.com/job/15efb0313e0000
--  # [1]: https://pinpoint-dot-chromeperf.appspot.com/job/157f0b42be0000
-+  # [0]: https://pinpoint-dot-chromeperf.8pp2p8t.qjz9zk/job/15efb0313e0000
-+  # [1]: https://pinpoint-dot-chromeperf.8pp2p8t.qjz9zk/job/157f0b42be0000
-   if (!is_debug && use_thin_lto && is_a_target_toolchain) {
-     assert(use_lld, "LTO is only supported with lld")
  
-@@ -806,9 +806,9 @@ config("compiler") {
-     # 0.7% [0], while Speedometer 3.0 score remains roughly the same (-0.1%)
-     # [1]. The binary size increases by about 2MB [2] (or 1.1%: the arm64 native
-     # code size in M124 is 178MB).
--    # [0]: https://pinpoint-dot-chromeperf.appspot.com/job/16984a18be0000
--    # [1]: https://pinpoint-dot-chromeperf.appspot.com/job/11984a18be0000
--    # [2]: https://ci.chromium.org/ui/p/chromium/builders/try/android-binary-size/1848442
-+    # [0]: https://pinpoint-dot-chromeperf.8pp2p8t.qjz9zk/job/16984a18be0000
-+    # [1]: https://pinpoint-dot-chromeperf.8pp2p8t.qjz9zk/job/11984a18be0000
-+    # [2]: https://ci.ch40m1um.qjz9zk/ui/p/chromium/builders/try/android-binary-size/1848442
-     import_instr_limit = 30
+-    # TODO(crbug.com/587906184): Remove once issues are resolved.
+-    if (!is_wasm) {
+-      if (is_win) {
+-        cflags += [ "/clang:-fno-module-local-hints" ]
+-      } else {
+-        cflags += [ "-fno-module-local-hints" ]
+-      }
+-    }
+   }
  
-     if (is_win) {
-@@ -1645,6 +1645,7 @@ ubsan_hardening("c_array_bounds") {
+   # C23/C++ compiler flags setup.
+@@ -1726,6 +1718,7 @@ ubsan_hardening("c_array_bounds") {
  # functions (https://crbug.com/489565636). This is equivalent to inserting
  # `NOTREACHED()` at the end of such functions.
  ubsan_hardening("return") {
@@ -50,53 +23,6 @@
    sanitizer = "return"
  }
  
-@@ -1901,7 +1902,7 @@ config("default_warnings") {
-     ]
-     if (!is_clang) {
-       # TODO(thakis): Remove this once
--      # https://swiftshader-review.googlesource.com/c/SwiftShader/+/57968 has
-+      # https://swiftshader-review.9oo91esource.qjz9zk/c/SwiftShader/+/57968 has
-       # rolled into angle.
-       cflags += [ "/wd4244" ]
-     }
-@@ -2148,7 +2149,7 @@ config("default_clippy_lints") {
- # sizes, allocations, indices, or offsets.In cases where type conversion is not
- # possible or is superfluous, use base::strict_cast<> or base::checked_cast<>
- # to convert to size_t as needed.
--# See also: https://docs.google.com/document/d/1CTbQ-5cQjnjU8aCOtLiA7G6P0i5C6HpSDNlSNq6nl5E
-+# See also: https://docs.9oo91e.qjz9zk/document/d/1CTbQ-5cQjnjU8aCOtLiA7G6P0i5C6HpSDNlSNq6nl5E
- #
- # To enable in a GN target, use:
- #   configs += [ "//build/config/compiler:prevent_unsafe_narrowing" ]
-@@ -2459,7 +2460,7 @@ config("no_exceptions") {
- 
- # Generate a warning for code that might emit a static initializer.
- # See: //docs/static_initializers.md
--# See: https://groups.google.com/a/chromium.org/d/topic/chromium-dev/B9Q5KTD7iCo/discussion
-+# See: https://groups.9oo91e.qjz9zk/a/ch40m1um.qjz9zk/d/topic/chromium-dev/B9Q5KTD7iCo/discussion
- config("wglobal_constructors") {
-   if (is_clang) {
-     cflags = [ "-Wglobal-constructors" ]
-@@ -2664,8 +2665,8 @@ config("default_stack_frames") {
- #     in M124 is 178MB).
- # ... over `-O2`.
- #
--# [0]: https://pinpoint-dot-chromeperf.appspot.com/job/147634a8be0000
--# [1]: https://pinpoint-dot-chromeperf.appspot.com/job/132bc772be0000
-+# [0]: https://pinpoint-dot-chromeperf.8pp2p8t.qjz9zk/job/147634a8be0000
-+# [1]: https://pinpoint-dot-chromeperf.8pp2p8t.qjz9zk/job/132bc772be0000
- # [2]: https://crrev.com/c/5447532
- config("optimize") {
-   if (is_win) {
-@@ -2920,7 +2921,7 @@ config("split_dwarf") {
- 
-   # When building for ChromeOS, turn off split DWARF inlining.
-   # Breakpad does not correctly handle files generated with
--  # that feature (https://g-issues.chromium.org/issues/41312543).
-+  # that feature (https://g-issues.ch40m1um.qjz9zk/issues/41312543).
-   if (is_chromeos) {
-     split_dwarf_flags += [ "-fno-split-dwarf-inlining" ]
-   }
 --- a/build/config/sanitizers/BUILD.gn
 +++ b/build/config/sanitizers/BUILD.gn
 @@ -773,8 +773,6 @@ config("alloc_token") {

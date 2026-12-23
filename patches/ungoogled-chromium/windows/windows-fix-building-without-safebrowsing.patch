@@ -17,7 +17,7 @@
        "//build:branding_buildflags",
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -8868,20 +8868,6 @@ bool ChromeContentBrowserClient::SetupEm
+@@ -8991,20 +8991,6 @@ bool ChromeContentBrowserClient::SetupEm
                                     soda_language_pack_path.value()));
      return true;
    }
